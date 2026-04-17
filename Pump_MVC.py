@@ -1,8 +1,6 @@
-#region imorts
+#region imports
 import numpy as np
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
-from matplotlib.figure import Figure
-import PyQt5.QtWidgets as qtw
+from PySide6 import QtWidgets as qtw
 
 # importing from previous work on least squares fit
 from LeastSquares import LeastSquaresFit_Class
@@ -44,11 +42,11 @@ class Pump_Controller():
         :param data: 
         :return: 
         """
-        self.Model.PumpName = #JES Missing Code
+        self.Model.PumpName = data[0].strip()
         #data[1] is the units line
         L=data[2].split()
-        self.Model.FlowUnits = #JES Missing Code
-        self.Model.HeadUnits = #JES Missing Code
+        self.Model.FlowUnits = L[0]
+        self.Model.HeadUnits = L[1]
 
         # extracts flow, head and efficiency data and calculates coefficients
         self.SetData(data[3:])
@@ -68,10 +66,10 @@ class Pump_Controller():
 
         #parse new data
         for L in data:
-            Cells=#JES Missing Code #parse the line into an array of strings
-            self.Model.FlowData=np.append(self.Model.FlowData, #JES Missing Code) #remove any spaces and convert string to a float
-            self.Model.HeadData=np.append(self.Model.HeadData, #JES Missing Code) #remove any spaces and convert string to a float
-            self.Model.EffData=np.append(self.Model.EffData, #JES Missing Code) #remove any spaces and convert string to a float
+            Cells= L.split()
+            self.Model.FlowData=np.append(self.Model.FlowData, float(Cells[0]))
+            self.Model.HeadData=np.append(self.Model.HeadData, float(Cells[1]))
+            self.Model.EffData=np.append(self.Model.EffData, float(Cells[2]))
 
         #call least square fit for head and efficiency
         self.LSFit()
@@ -80,11 +78,11 @@ class Pump_Controller():
         '''Fit cubic polynomial using Least Squares'''
         self.Model.LSFitHead.x=self.Model.FlowData
         self.Model.LSFitHead.y=self.Model.HeadData
-        self.Model.LSFitHead.LeastSquares(3) #calls LeastSquares function of LSFitHead object
+        self.Model.LSFitHead.LeastSquares(2) #calls LeastSquares function of LSFitHead object quadratic
 
         self.Model.LSFitEff.x=self.Model.FlowData
         self.Model.LSFitEff.y=self.Model.EffData
-        self.Model.LSFitEff.LeastSquares(3) #calls LeastSquares function of LSFitEff object
+        self.Model.LSFitEff.LeastSquares(3) #calls LeastSquares function of LSFitEff object cubic
     #endregion
 
     #region functions interacting with view
@@ -126,11 +124,28 @@ class Pump_View():
         :param Model:
         :return:
         """
-        headx, heady, headRSq = Model.LSFitHead.GetPlotInfo(3, npoints=500)
+        headx, heady, headRSq = Model.LSFitHead.GetPlotInfo(2, npoints=500)
         effx, effy, effRSq = Model.LSFitEff.GetPlotInfo(3, npoints=500)
 
         axes = self.ax
-        #JES Missing code (many lines to make the graph)
+        axes.clear()
+
+        # head on left axis
+        axes.plot(Model.FlowData, Model.HeadData, 'o', fillstyle='none', label=f'Head')
+        axes.plot(headx, heady, '--', label=f'Head($R^2={headRSq:0.3f}$)')
+        axes.set_xlabel(f'Flow Rate ({Model.FlowUnits})')
+        axes.set_ylabel(f'Head ({Model.HeadUnits})')
+
+        # efficiency on right axis
+        ax2 = axes.twinx()
+        ax2.plot(Model.FlowData, Model.EffData, '^', fillstyle='none', label='Efficiency')
+        ax2.plot(effx, effy, ':', label=f'Efficiency($R^2={effRSq:0.3f}$)')
+        ax2.set_ylabel('Efficiency (%)')
+
+        axes.set_title('Pump Head and Efficiency Curves')
+
+        axes.legend(loc='lower left')
+        ax2.legend(loc='upper right')
 
         self.canvas.draw()
 

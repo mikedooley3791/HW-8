@@ -1,7 +1,7 @@
 #region imports
 import numpy as np
-import PyQt5.QtWidgets as qtw
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
+from PySide6 import QtWidgets as qtw
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 
 from pathlib import Path
@@ -71,7 +71,7 @@ class PumpCurve_GUI_Class(Ui_Form, qtw.QWidget):  #class for PumpCurve_GUI inher
         return True
         :return: boolean for if the operation was successful.
         '''
-        fname=#JES Missing Code # use qtw.QFileDialog.getOpenFileName
+        fname = qtw.QFileDialog.getOpenFileName(self, "Open Pump File", self.FilePath, "Text Files (*.txt)" )
         oTF=len(fname[0])>0
         if oTF:
             self.FileName=fname[0]
@@ -86,7 +86,7 @@ class PumpCurve_GUI_Class(Ui_Form, qtw.QWidget):  #class for PumpCurve_GUI inher
 #region function definitions
 def main():
     PumpCurve_GUI = PumpCurve_GUI_Class() #object of type PumpCurve_GUI_Class
-    qapp.exec_()
+    qapp.exec()
 #endregion
 
 #region function calls
